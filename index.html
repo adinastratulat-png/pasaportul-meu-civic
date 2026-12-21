@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pașaportul meu civic</title>
+<meta name="claude:search" content="Joc recapitulativ de educație civică pentru clasa a IV-a, unitatea Locuri în care mă simt acasă. Elevii, singuri sau pe echipe, parcurg o hartă cu șapte stații (localitatea, tradițiile, țara, simbolurile României, dragostea de țară, Uniunea Europeană și simbolurile ei) și primesc câte o ștampilă în pașaport. Fiecare stație are întrebări cu variante, adevărat sau fals, sortare, potriviri și construirea drapelului, iar la final apare calificativul FB, B, S sau I.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#0E3A8C,#08214F);
+  --page:light-dark(#FFFFFF,#141C2E);
+  --page2:light-dark(#F1F5FD,#1C2740);
+  --line:light-dark(#D3DDF0,#2E3B5A);
+  --ink:light-dark(#14213D,#EEF2FB);
+  --soft:light-dark(#4E5B78,#A9B4CD);
+  --blue:light-dark(#1A4FBF,#79A2FF);
+  --flagb:#002B7F;--flagy:#FCD116;--flagr:#CE1126;
+  --sun:#FFC82C;--sunink:#3D2A00;
+  --ok:light-dark(#157A4B,#5FD69A);--okbg:light-dark(#DDF4E7,#173B2A);
+  --no:light-dark(#B4232C,#FF8A8F);--nobg:light-dark(#FCE1E2,#47202A);
+  --stamp:light-dark(#C0262E,#FF7077);
+  --title:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--title);line-height:1.08;margin:0;font-weight:600}
+p{margin:0}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,3vw)}
+
+header{color:#fff;padding:18px 0 14px}
+header .wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:44px;height:44px;flex:none}
+header h1{font-size:clamp(1.5rem,3.6vw,2.1rem);margin-right:auto}
+header small{display:block;font:600 .9rem var(--body);opacity:.8}
+.tb{border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.tb:hover{background:rgba(255,255,255,.1)}
+
+.score{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px}
+.chip{background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:4px 14px 4px 6px;display:flex;align-items:center;gap:8px;font-weight:700;border:2px solid transparent}
+.chip i{width:26px;height:26px;border-radius:50%;display:inline-block;flex:none}
+.chip.on{border-color:var(--sun);background:rgba(255,200,44,.18)}
+.chip b{font-variant-numeric:tabular-nums}
+
+main{background:var(--page);border-radius:26px 26px 0 0;min-height:70vh;padding:clamp(18px,3.5vw,36px) 0 48px}
+.eyebrow{font-weight:800;color:var(--blue);font-size:.95rem}
+.lead{color:var(--soft);max-width:64ch}
+.btn{border:0;border-radius:999px;padding:12px 26px;font-weight:800;background:var(--blue);color:#fff;min-height:48px}
+:root .btn{color:light-dark(#fff,#0A1530)}
+.btn.sun{background:var(--sun);color:var(--sunink)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* harta */
+.mapbox{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--line);margin-top:18px;aspect-ratio:1000/560;background:#BFE3FF}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:clamp(52px,9vw,84px);aspect-ratio:1;border-radius:50%;border:4px dashed #fff;background:var(--flagb);color:#fff;font:700 clamp(1.1rem,2.6vw,1.7rem) var(--title);display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.25);padding:0}
+.node:hover{transform:translate(-50%,-50%) scale(1.06)}
+.node.done{background:#fff;color:var(--stamp);border:4px double var(--stamp);rotate:-8deg}
+.node.done::after{content:"✓";position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-size:15px;display:grid;place-items:center}
+.nlab{position:absolute;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#14213D;border-radius:8px;padding:1px 8px;font-weight:800;font-size:clamp(11px,1.5vw,14px);white-space:nowrap;pointer-events:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:16px}
+.legend button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--page2);border-radius:14px;padding:10px 12px;min-height:56px}
+.legend button b{font-family:var(--title);font-size:1.25rem;width:34px;height:34px;border-radius:50%;background:var(--flagb);color:#fff;display:grid;place-items:center;flex:none}
+.legend button.done b{background:var(--ok)}
+.legend small{display:block;color:var(--soft);font-weight:600}
+
+/* stație */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nlab{display:none}.tb{padding:6px 12px;min-height:44px;font-size:.9rem}}
+.side{background:var(--page2);border-radius:18px;padding:16px;border:2px solid var(--line)}
+.side h3{font-size:1.1rem;margin-bottom:6px}
+.side ul{margin:0;padding-left:18px;color:var(--soft);font-size:.95rem}
+.dots{display:flex;gap:6px;margin:10px 0 4px}
+.dots span{flex:1;height:8px;border-radius:8px;background:var(--line)}
+.dots .d{background:var(--ok)}.dots .x{background:var(--sun)}.dots .c{background:var(--blue)}
+.turn{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:800;display:flex;gap:10px;align-items:center;background:var(--page);border:2px solid var(--line)}
+.turn i{width:22px;height:22px;border-radius:50%;flex:none}
+.task h2{font-size:clamp(1.6rem,3.4vw,2.2rem);margin:6px 0 10px}
+.q{font-size:1.15rem;font-weight:700;margin:6px 0 16px;max-width:60ch}
+.quote{border-left:5px solid var(--sun);background:var(--page2);padding:10px 14px;border-radius:0 12px 12px 0;font-style:italic;margin-bottom:14px;max-width:60ch}
+.opts{display:grid;gap:10px;max-width:640px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--page);border-radius:14px;padding:12px 14px;min-height:52px;font-weight:700}
+.opt .k{width:30px;height:30px;border-radius:8px;background:var(--page2);border:2px solid var(--line);display:grid;place-items:center;flex:none;font-family:var(--title)}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--page))}
+.opt.sel .k{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--no);background:var(--nobg)}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+
+.tf{display:grid;gap:10px;max-width:720px}
+.tfrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.tfrow.good{border-color:var(--ok);background:var(--okbg)}.tfrow.bad{border-color:var(--no);background:var(--nobg)}
+.seg{display:flex;gap:6px}
+.seg button{border:2px solid var(--line);background:var(--page);border-radius:10px;min-width:52px;min-height:44px;font-weight:800}
+.seg button.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:10px;border:2px dashed var(--line);border-radius:14px;margin-bottom:14px}
+.tok{border:2px solid var(--line);background:var(--page2);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
+.tok.sel{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+.tok.good{background:var(--okbg);border-color:var(--ok)}.tok.bad{background:var(--nobg);border-color:var(--no)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.bin{border:2px solid var(--line);border-radius:16px;padding:10px;min-height:140px;background:var(--page2);text-align:left;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bin h3{font-size:1.2rem}
+.bin.hot{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 40%,transparent)}
+.bin .tok{font-size:.95rem}
+
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;max-width:760px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mi{border:2px solid var(--line);background:var(--page);border-radius:14px;padding:10px 12px;min-height:52px;font-weight:700;text-align:left;display:flex;gap:10px;align-items:center}
+.mi .tag{margin-left:auto;width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.85rem;color:#fff;font-weight:800}
+.mi.sel{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 45%,transparent)}
+.mi.good{border-color:var(--ok);background:var(--okbg)}.mi.bad{border-color:var(--no);background:var(--nobg)}
+
+.fill{font-size:1.15rem;line-height:2.4;max-width:700px}
+.fill select{font-size:16px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--page2);min-height:44px;max-width:100%}
+.fill select.good{border-color:var(--ok);background:var(--okbg)}.fill select.bad{border-color:var(--no);background:var(--nobg)}
+
+.flagbuild{display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+.flag{display:flex;align-items:stretch;height:180px}
+.pole{width:10px;background:#7A5A2E;border-radius:6px 6px 0 0;margin-right:2px;position:relative}
+.pole::before{content:"";position:absolute;top:-14px;left:-5px;border:10px solid transparent;border-bottom:16px solid #B9962E;border-top:0}
+.stripe{width:78px;height:130px;border:3px dashed var(--line);background:var(--page2);display:grid;place-items:center;font-weight:800;color:var(--soft);padding:0}
+.stripe.hot{border-color:var(--sun);border-style:solid}
+.paints{display:flex;gap:10px;flex-wrap:wrap}
+.paint{width:64px;height:64px;border-radius:50%;border:4px solid var(--page);box-shadow:0 0 0 2px var(--line);padding:0}
+.paint.sel{box-shadow:0 0 0 4px var(--sun)}
+.paints span{display:block;text-align:center;font-size:.85rem;font-weight:700;color:var(--soft)}
+
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;max-width:760px}
+.pic{border:3px solid var(--line);border-radius:16px;background:var(--page);padding:10px;display:grid;gap:6px;justify-items:center;font-weight:800}
+.pic svg{width:100%;height:auto;border-radius:6px;display:block}
+.pic.sel{border-color:var(--blue)}.pic.good{border-color:var(--ok);background:var(--okbg)}.pic.bad{border-color:var(--no);background:var(--nobg)}
+
+.feedback{margin-top:18px;border-radius:16px;padding:14px 16px;max-width:720px;font-weight:600}
+.feedback.good{background:var(--okbg)}.feedback.part{background:color-mix(in srgb,var(--sun) 25%,var(--page))}.feedback.bad{background:var(--nobg)}
+.feedback b{font-family:var(--title);font-size:1.25rem;display:block;font-weight:600}
+.actions{margin-top:20px}
+
+/* final */
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.result{grid-template-columns:minmax(0,1fr)}}
+.passport{background:#7B1E2B;color:#F6E7B8;border-radius:18px;padding:22px;box-shadow:inset 0 0 0 3px rgba(246,231,184,.35)}
+.passport h3{font-size:1.4rem;letter-spacing:.02em}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;background:#FBF4E2;border-radius:12px;padding:14px}
+.stampx{aspect-ratio:1;border-radius:50%;border:3px double #C0262E;color:#C0262E;display:grid;place-items:center;text-align:center;font:700 .72rem/1.1 var(--title);padding:6px;rotate:-10deg}
+.stampx:nth-child(2n){rotate:7deg;border-color:#1A4FBF;color:#1A4FBF}
+.stampx.off{opacity:.18}
+.grade{font:700 clamp(3.5rem,10vw,5.5rem)/1 var(--title);color:var(--blue)}
+.teams{display:grid;gap:12px}
+.tcard{border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.tcard .g{font:700 2.4rem/1 var(--title);text-align:center}.tcard .g small{display:block;font:700 .75rem var(--body);color:var(--soft)}
+.bar{height:12px;background:var(--page2);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;background:var(--ok)}
+.pledge{margin-top:28px;background:var(--page2);border-radius:18px;padding:18px}
+.pledge ul{columns:2 240px;margin:10px 0 0;padding-left:20px}
+
+dialog{border:0;border-radius:22px;padding:0;max-width:min(680px,94vw);background:var(--page);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,40,.6)}
+.dlg{padding:22px}
+.dlg h2{font-size:1.6rem;margin-bottom:10px}
+.dlg ol,.dlg ul{padding-left:20px}
+.field{display:grid;gap:6px;margin:10px 0}
+.field input{font-size:16px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--page2);color:var(--ink);min-height:44px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes button{border:2px solid var(--line);background:var(--page2);border-radius:14px;padding:12px;text-align:left;font-weight:700;min-height:64px}
+.modes button.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--page))}
+.modes small{display:block;color:var(--soft);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(2rem,5vw,3rem)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="2" width="36" height="40" rx="6" fill="#7B1E2B"/><rect x="4" y="2" width="36" height="40" rx="6" fill="none" stroke="#F6E7B8" stroke-opacity=".5" stroke-width="2"/><circle cx="22" cy="19" r="9" fill="none" stroke="#F6E7B8" stroke-width="2"/><path d="M13 19h18M22 10c4 4 4 14 0 18M22 10c-4 4-4 14 0 18" stroke="#F6E7B8" stroke-width="1.6" fill="none"/><rect x="13" y="32" width="18" height="3" rx="1.5" fill="#F6E7B8"/></svg>
+    <h1>Pașaportul meu civic<small>Unitatea 1 · Locuri în care mă simt acasă</small></h1>
+    <button class="tb" id="bMap" type="button">Harta</button>
+    <button class="tb" id="bGuide" type="button">Ghidul profesorului</button>
+    <button class="tb" id="bNew" type="button">Joc nou</button>
+  </div>
+  <div class="wrap score" id="score"></div>
+</header>
+<main><div class="wrap" id="view"></div></main>
+
+<dialog id="dSetup"><form class="dlg" id="fSetup" method="dialog">
+  <h2>Cum jucăm?</h2>
+  <div class="modes">
+    <button type="button" data-m="1" class="sel">Singur<small>un elev sau toată clasa la tablă</small></button>
+    <button type="button" data-m="2">Pe echipe<small>2–4 echipe, pe rând</small></button>
+  </div>
+  <div id="teamFields" hidden>
+    <div class="field"><label for="tn">Număr de echipe</label>
+      <div class="seg" id="tn"><button type="button" data-n="2" class="sel">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div></div>
+    <div id="names"></div>
+  </div>
+  <div class="field" id="soloField"><label for="pn">Numele tău (opțional)</label><input id="pn" autocomplete="off" placeholder="de exemplu, Ilinca"></div>
+  <div class="row actions"><button class="btn sun" id="go" type="submit">Pornim la drum</button></div>
+</form></dialog>
+
+<dialog id="dGuide"><div class="dlg">
+  <h2>Ghidul profesorului</h2>
+  <p>Jocul recapitulează unitatea 1 din manualul de Educație civică, clasa a IV-a (lecțiile 1–7, paginile 20–35). Fiecare stație de pe hartă corespunde unei lecții și are 3–5 sarcini variate.</p>
+  <ol>
+    <li><b>Durată:</b> 35–45 de minute pentru toate cele 7 stații; o stație durează 4–6 minute, așa că puteți juca doar câteva.</li>
+    <li><b>Singur:</b> elevul (sau clasa, la tabla interactivă) rezolvă toate sarcinile.</li>
+    <li><b>Pe echipe:</b> sarcinile trec pe rând de la o echipă la alta. Fiecare echipă primește calificativ după procentul din sarcinile ei, deci echipele cu mai puține sarcini nu sunt dezavantajate.</li>
+    <li><b>Calificativ:</b> FB de la 85%, B de la 65%, S de la 45%, sub 45% I.</li>
+    <li><b>Stațiile se pot alege în orice ordine.</b> După fiecare răspuns apare explicația din rubrica „Rețin!”.</li>
+  </ol>
+  <p><b>Google Sites:</b> Inserare → Încorporare → Cod de încorporare, apoi lipiți tot codul paginii. Jocul nu salvează nimic și nu folosește linkuri interne, deci merge și pe tabletele elevilor.</p>
+  <div class="row actions"><button class="btn" id="closeGuide" type="button">Am înțeles</button></div>
+</div></dialog>
+
+<script>
+{
+const COLORS=['#1A4FBF','#E0A100','#C0262E','#178A55'];
+const DEFAULT_TEAMS=['Albaștrii','Galbenii','Roșii','Verzii'];
+
+/* desene mici pentru sarcini */
+const egg='<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#FFF6DD"/><ellipse cx="45" cy="50" rx="20" ry="26" fill="#C0262E"/><ellipse cx="40" cy="40" rx="6" ry="9" fill="#fff" opacity=".35"/><ellipse cx="80" cy="54" rx="18" ry="23" fill="#B11B23"/><path d="M64 54h32" stroke="#FCD116" stroke-width="3"/></svg>';
+const tree='<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#E7F1FF"/><path d="M60 10l26 30H72l20 24H28l20-24H34z" fill="#178A55"/><rect x="54" y="64" width="12" height="16" fill="#7A5A2E"/><circle cx="50" cy="45" r="4" fill="#C0262E"/><circle cx="70" cy="55" r="4" fill="#FCD116"/><path d="M60 3l3 6h6l-5 4 2 6-6-4-6 4 2-6-5-4h6z" fill="#FCD116"/></svg>';
+const mart='<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#FFF0F3"/><path d="M20 20C45 45 75 15 100 40" stroke="#C0262E" stroke-width="4" fill="none"/><path d="M20 26C45 51 75 21 100 46" stroke="#fff" stroke-width="4" fill="none"/><path d="M20 20C45 45 75 15 100 40" stroke="#ddd" stroke-width="1" fill="none" transform="translate(0 6)"/><circle cx="60" cy="60" r="14" fill="#fff" stroke="#C0262E" stroke-width="3"/><path d="M53 58c4-6 10-6 14 0M53 64c4 6 10 6 14 0" stroke="#C0262E" stroke-width="2.5" fill="none"/></svg>';
+const sorc='<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#EEF4FF"/><path d="M60 85V45" stroke="#7A5A2E" stroke-width="5"/><g fill="#C0262E"><circle cx="60" cy="30" r="10"/></g><circle cx="45" cy="38" r="9" fill="#FCD116"/><circle cx="75" cy="38" r="9" fill="#1A4FBF"/><circle cx="52" cy="20" r="8" fill="#178A55"/><circle cx="68" cy="20" r="8" fill="#E86AA6"/><path d="M60 45l-12 12M60 45l12 12" stroke="#FCD116" stroke-width="3"/></svg>';
+const euFlag=(n,bg,ring)=>{let s='';for(let i=0;i<n;i++){const a=i/n*2*Math.PI;const x=ring?60+28*Math.sin(a):18+i*(84/(n-1));const y=ring?45-28*Math.cos(a):45;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#FCD116"/>`}return `<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="${bg}"/>${s}</svg>`};
+
+/* conținutul jocului, după manual */
+const STATIONS=[
+ {sh:'Localitatea mea',t:'Acasă, în localitatea mea',p:'Lecția 1 · p. 20',x:12,y:72,ret:['Oamenii trăiesc în sate, comune sau orașe.','Fiecare persoană are un domiciliu.','Comunele și orașele sunt conduse de primar și Consiliul Local.'],tasks:[
+  {k:'mc',q:'Ce este domiciliul?',o:['Locul în care s-a născut cineva','Locuința permanentă a unei persoane','Orașul în care mergem în vacanță'],a:1,e:'Domiciliul este locuința permanentă a unei persoane. Locul în care te-ai născut se numește loc natal.'},
+  {k:'sort',q:'Ilinca s-a mutat de la sat la oraș. Așază fiecare cuvânt unde se potrivește: la sat, la oraș sau în ambele.',bins:['Sat','Oraș','Sat și oraș'],items:[['ulițe',0],['livezi',0],['tractoare',0],['fermă',0],['blocuri',1],['bulevarde largi',1],['teatru',1],['galerie de artă',1],['școală',2],['magazin',2],['case',2],['bucurie',2]],e:'Satul are ulițe, livezi și ferme; orașul are blocuri, bulevarde largi, teatre. Școli, magazine, case și bucurie găsim peste tot.'},
+  {k:'mc',q:'Comuna este o așezare alcătuită din…',o:['unul sau mai multe sate','mai multe orașe mari','o singură stradă'],a:0,e:'Comuna este alcătuită din unul sau mai multe sate. Orașul este o localitate urbană mare.'},
+  {k:'mc',q:'Cine conduce o comună sau un oraș?',o:['Directorul școlii','Primarul, împreună cu membrii Consiliului Local','Cel mai bătrân locuitor'],a:1,e:'Comunele și orașele sunt conduse de primar, împreună cu membrii Consiliului Local.'},
+  {k:'mc',q:'Cum poate deveni o persoană membru al unei comunități?',o:['Prin naștere sau prin schimbarea domiciliului','Doar dacă a stat acolo în vacanță','Numai dacă are o mașină'],a:0,e:'O persoană devine membru al unei comunități prin naștere sau prin schimbarea domiciliului, ca Ilinca.'}]},
+ {sh:'Tradiții locale',t:'Festivalul tradițiilor locale',p:'Lecția 2 · p. 22',x:27,y:40,ret:['Tradițiile sunt obiceiuri transmise din generație în generație.','Oamenii dintr-o localitate formează o comunitate și duc tradițiile mai departe.'],tasks:[
+  {k:'mc',q:'Ce este o tradiție?',o:['O modă nouă, apărută anul acesta','Obiceiuri, credințe și datini moștenite și transmise din generație în generație','O regulă de circulație'],a:1,e:'Tradiția înseamnă obiceiuri, credințe sau datini moștenite și transmise din generație în generație, prin viu grai.'},
+  {k:'match',q:'Potrivește fiecare obiect cu sărbătoarea lui.',l:['Ouă roșii','Brad împodobit','Șnur alb-roșu','Sorcova'],r:['Paștele','Crăciunul','Mărțișorul (1 Martie)','Anul Nou'],pics:[egg,tree,mart,sorc],e:'Ouăle roșii sunt de Paște, bradul de Crăciun, mărțișorul pe 1 Martie, iar cu sorcova se urează de Anul Nou.'},
+  {k:'mc',q:'Despre ce sărbătoare scrie Ion Creangă?',quote:'„Și părintele Ioan m-a pus la masă cu dânsul, și Smărăndița a ciocnit o mulțime de ouă roșii cu mine.”',o:['Crăciunul','Paștele','Ziua Națională'],a:1,e:'Ciocnitul ouălor roșii este un obicei de Paște.'},
+  {k:'multi',q:'Care dintre acestea sunt tradiții sau obiceiuri locale? Alege toate răspunsurile corecte.',o:['Colindele','Șezătorile','Meșteșugurile, ca olăritul','Jocurile pe telefon','Dansurile populare','Cumpărăturile la mall'],a:[0,1,2,4],e:'Colindele, șezătorile, meșteșugurile și dansurile populare se păstrează din vechime. Jocurile pe telefon și mallul nu sunt tradiții.'}]},
+ {sh:'Țara mea',t:'Să vorbim despre țara mea',p:'Lecția 3 · p. 24',x:43,y:70,ret:['Țara natală este țara în care cineva s-a născut.','Totalitatea locuitorilor unei țări formează poporul.','Toți cetățenii României au drepturi egale și responsabilități.'],tasks:[
+  {k:'tf',q:'Adevărat sau fals?',items:[['Țara natală este țara în care cineva s-a născut.',1],['Totalitatea locuitorilor unei țări formează poporul.',1],['O persoană nu își poate schimba niciodată cetățenia.',0],['În România trăiesc și maghiari, germani, romi, ucraineni și alte etnii, cu drepturi egale.',1],['Țara este o comunitate mică, cât un sat.',0]],e:'Țara este o comunitate mare, la nivel național. Unele persoane au mai multe cetățenii sau își pot schimba cetățenia.'},
+  {k:'mc',q:'Cine a scris „Cântarea României”, despre dealurile verzi și munții „trufași”?',o:['Alecu Russo','Ion Creangă','Anton Pann'],a:0,e:'Alecu Russo a scris „Cântarea României”, o descriere plină de dragoste a țării.'},
+  {k:'mc',q:'Ce sunt cetățenii?',o:['Turiști care vizitează o țară','Locuitori ai unei țări, cu drepturi și responsabilități','Doar persoanele care lucrează la primărie'],a:1,e:'Cetățenii sunt locuitori ai unei țări, cu drepturi și responsabilități.'}]},
+ {sh:'Simbolurile țării',t:'Simbolurile țării mele',p:'Lecția 4 · p. 26',x:57,y:34,ret:['Drapelul: albastru, galben, roșu, de lângă lance.','Ziua Națională: 1 Decembrie. Ziua Drapelului: 26 iunie.','Imnul: „Deșteaptă-te, române!” (Andrei Mureșanu, Anton Pann).'],tasks:[
+  {k:'flag',q:'Colorează drapelul României. Alege o culoare, apoi atinge fâșia. Prima fâșie este lângă lance.',a:['albastru','galben','roșu'],e:'Culorile drapelului, începând de lângă lance, sunt: albastru, galben, roșu.'},
+  {k:'fill',q:'Completează enunțurile.',parts:['Ziua Națională a României este ',0,'. Imnul național se numește ',1,'. Versurile imnului sunt scrise de ',2,', iar muzica este compusă de ',3,'. Ziua Drapelului Național este ',4,'.'],ch:[['1 Decembrie','9 mai','26 iunie'],['„Deșteaptă-te, române!”','„Odă bucuriei”','„Ce-ți doresc eu ție”'],['Andrei Mureșanu','Mihai Eminescu','Anton Pann'],['Anton Pann','Ludwig van Beethoven','George Enescu'],['26 iunie','1 Decembrie','9 mai']],a:[0,0,0,0,0],e:'1 Decembrie, „Deșteaptă-te, române!”, Andrei Mureșanu, Anton Pann, 26 iunie.'},
+  {k:'mc',q:'Ce sărbătorim pe 1 Decembrie?',o:['Marea Unire din 1918','Ziua Europei','Începutul anului școlar'],a:0,e:'Pe 1 Decembrie celebrăm Marea Unire de la 1918, când provinciile românești s-au unit într-un singur stat.'},
+  {k:'mc',q:'De ce sunt importante simbolurile naționale?',o:['Unesc oamenii și dezvoltă dragostea față de țară','Sunt doar decorațiuni pentru clădiri','Le folosim numai la meciuri'],a:0,e:'Simbolurile naționale unesc oamenii și dezvoltă sentimentul de dragoste și atașament față de țară.'}]},
+ {sh:'Dragostea de țară',t:'Din dragoste pentru țara mea',p:'Lecția 5 · p. 28',x:70,y:68,ret:['Patriotismul înseamnă dragoste, atașament, demnitate și respect pentru țară.','Dragostea de țară se vede și prin respectul pentru personalitățile românești.'],tasks:[
+  {k:'match',q:'Potrivește fiecare personalitate cu domeniul în care s-a remarcat.',l:['Mihai Eminescu','Nadia Comăneci','George Enescu','Constantin Brâncuși','Henri Coandă','Ștefan cel Mare'],r:['Poezie','Sport (gimnastică)','Muzică','Sculptură','Invenții (aviație)','Istorie'],e:'Eminescu – poezie, Comăneci – gimnastică, Enescu – muzică, Brâncuși – sculptură, Coandă – aviație, Ștefan cel Mare – istorie.'},
+  {k:'mc',q:'Ce este patriotismul?',o:['Dorința de a pleca în altă țară','Sentimentul de dragoste, atașament, demnitate și respect pentru țară','Obiceiul de a călători mult'],a:1,e:'Patriotismul este sentimentul de dragoste, atașament, demnitate și respect pentru țară.'},
+  {k:'multi',q:'Cum își poate arăta un copil dragostea față de țară? Alege toate răspunsurile potrivite.',o:['Ascultă imnul cu respect','Păstrează curat parcul din localitate','Învață despre istoria și tradițiile țării','Râde când se intonează imnul','Spune lucruri neadevărate despre țara lui','Promovează locurile frumoase ale țării'],a:[0,1,2,5],e:'Un bun român respectă simbolurile, are grijă de locurile țării și o promovează cu drag.'},
+  {k:'mc',q:'Cine a scris versurile „Ce-ți doresc eu ție, dulce Românie”?',o:['Alexandru Vlahuță','Mihai Eminescu','George Coșbuc'],a:1,e:'Mihai Eminescu a scris poezia „Ce-ți doresc eu ție, dulce Românie”.'}]},
+ {sh:'România în UE',t:'România, printre stelele UE',p:'Lecția 6 · p. 30',x:84,y:34,ret:['UE este comunitatea a 27 de țări europene.','România a aderat la UE la 1 ianuarie 2007.','Sediul UE este la Bruxelles, în Belgia.'],tasks:[
+  {k:'mc',q:'Câte țări fac parte din Uniunea Europeană?',o:['27','28','12'],a:0,e:'Uniunea Europeană este comunitatea a 27 de țări europene.'},
+  {k:'mc',q:'Când a devenit România membră a Uniunii Europene?',o:['1 decembrie 1918','1 ianuarie 2007','9 mai 1957'],a:1,e:'România a aderat la Uniunea Europeană la 1 ianuarie 2007.'},
+  {k:'mc',q:'Unde se află sediul Uniunii Europene?',o:['La București','La Bruxelles, în Belgia','La Paris, în Franța'],a:1,e:'Sediul UE este la Bruxelles, în Belgia.'},
+  {k:'multi',q:'Ce interese comune au țările Uniunii Europene? Alege toate răspunsurile corecte.',o:['Respectarea drepturilor omului','Asigurarea păcii','Lupta împotriva sărăciei','Libera circulație','Aceeași limbă pentru toți','Un singur oraș pentru toți oamenii'],a:[0,1,2,3],e:'Țările UE luptă pentru drepturile omului, pace, împotriva sărăciei și pentru libera circulație. Fiecare țară își păstrează limba.'},
+  {k:'mc',q:'Un elev nou, venit din altă țară, joacă bine fotbal, dar căpitanul nu-l primește în echipă pentru că nu e român. Ce e corect?',o:['Căpitanul are dreptate','Îl primim în echipă: toți copiii merită respect, oricare ar fi țara lor','Îl lăsăm doar să privească'],a:1,e:'Toleranța și respectul pentru oamenii din alte țări sunt valori ale Uniunii Europene.'}]},
+ {sh:'Simbolurile UE',t:'Simbolurile Uniunii Europene',p:'Lecția 7 · p. 32',x:93,y:72,ret:['Drapelul UE: 12 stele galbene, în cerc, pe fundal albastru.','Imnul UE: „Odă bucuriei” (Beethoven, Schiller).','Ziua Europei: 9 mai. Sloganul: „Unitate în diversitate!”.'],tasks:[
+  {k:'pic',q:'Care este drapelul Uniunii Europene?',pics:[euFlag(13,'#003399',1),euFlag(12,'#003399',1),euFlag(12,'#C0262E',1),euFlag(12,'#003399',0)],labels:['A','B','C','D'],a:1,e:'Drapelul UE are douăsprezece stele galbene, așezate în cerc, pe fundal albastru.'},
+  {k:'mc',q:'Când se sărbătorește Ziua Europei?',o:['9 iunie','19 mai','9 mai'],a:2,e:'Ziua Europei se sărbătorește la 9 mai.'},
+  {k:'match',q:'Potrivește fiecare simbol al UE cu ce îi aparține.',l:['Numele imnului UE','Muzica imnului','Versurile imnului','Sloganul UE'],r:['„Odă bucuriei”','Ludwig van Beethoven','Friedrich Schiller','„Unitate în diversitate!”'],e:'Imnul UE, „Odă bucuriei”, are muzica lui Beethoven și versurile lui Schiller. Sloganul este „Unitate în diversitate!”.'},
+  {k:'mc',q:'Cum se numește moneda unică folosită în multe țări ale UE?',o:['Leul','Euro','Dolarul'],a:1,e:'Euro este moneda unică a multor țări din Uniunea Europeană și poate fi considerată un simbol al ei.'}]}
+];
+const PLEDGE=['Să contribui la binele localității tale!','Să fii un bun român!','Să promovezi tradițiile și obiceiurile locale și naționale!','Să respecți și să ajuți oamenii din localitatea și din țara ta!','Să respecți obiceiurile și tradițiile europene!','Să cooperezi cu persoane din alte țări!','Să respecți simbolurile naționale și europene!'];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const view=$('view');
+
+let S; // starea jocului
+const fresh=()=>({mode:1,teams:[{n:'',c:COLORS[0],pts:0,max:0}],turn:0,screen:'map',st:-1,ti:0,res:STATIONS.map(s=>s.tasks.map(()=>null)),cur:null});
+function grade(p){return p>=.85?'FB':p>=.65?'B':p>=.45?'S':'I'}
+function gradeTxt(g){return {FB:'Foarte bine',B:'Bine',S:'Suficient',I:'Insuficient'}[g]}
+
+function save(){window.claude?.hot?.snapshot?.(()=>S)}
+
+function renderScore(){
+  const el=$('score');
+  if(S.mode===1){const t=S.teams[0];el.innerHTML=`<span class="chip"><i style="background:var(--sun)"></i>${esc(t.n||'Punctaj')}: <b>${t.pts} / ${t.max}</b></span><span class="chip"><i style="background:#fff"></i>Ștampile: <b>${S.res.filter(r=>r.every(x=>x)).length} / 7</b></span>`}
+  else el.innerHTML=S.teams.map((t,i)=>`<span class="chip${i===S.turn?' on':''}"><i style="background:${t.c}"></i>${esc(t.n)}: <b>${t.pts} / ${t.max}</b></span>`).join('');
+}
+
+function mapSVG(){
+  return `<svg viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FCBFF"/><stop offset="1" stop-color="#DDF0FF"/></linearGradient>
+  <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD37A"/><stop offset="1" stop-color="#6DB356"/></linearGradient></defs>
+  <rect width="1000" height="560" fill="url(#sky)"/>
+  <circle cx="120" cy="80" r="42" fill="#FFE07A"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="330" cy="70" rx="60" ry="18"/><ellipse cx="370" cy="58" rx="40" ry="20"/><ellipse cx="650" cy="90" rx="70" ry="18"/></g>
+  <path d="M0 260 L120 170 L200 230 L300 140 L400 240 L520 150 L620 240 L700 180 L800 250 L1000 200 V560 H0Z" fill="#A9C3E8"/>
+  <path d="M300 140 L330 168 L312 166 L300 176 L288 165 L272 166Z M520 150 L548 176 L520 172 L500 178Z" fill="#fff"/>
+  <path d="M0 330 C150 270 300 310 450 290 S750 250 1000 300 V560 H0Z" fill="url(#h1)"/>
+  <path d="M0 420 C200 370 400 420 600 390 S850 380 1000 410 V560 H0Z" fill="#5FA34A"/>
+  <g transform="translate(870 90)"><circle r="56" fill="#003399"/>${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<circle cx="${(38*Math.sin(a)).toFixed(1)}" cy="${(-38*Math.cos(a)).toFixed(1)}" r="5" fill="#FCD116"/>`}).join('')}</g>
+  <g transform="translate(560 120)"><rect x="0" y="0" width="5" height="120" fill="#7A5A2E"/><rect x="5" y="4" width="24" height="44" fill="#002B7F"/><rect x="29" y="4" width="24" height="44" fill="#FCD116"/><rect x="53" y="4" width="24" height="44" fill="#CE1126"/></g>
+  <g transform="translate(40 330)"><rect x="0" y="30" width="70" height="50" fill="#F5E6C8"/><path d="M-8 34 L35 0 L78 34Z" fill="#C0262E"/><rect x="28" y="50" width="16" height="30" fill="#7A5A2E"/><rect x="8" y="42" width="14" height="14" fill="#8FCBFF"/><rect x="50" y="42" width="14" height="14" fill="#8FCBFF"/></g>
+  <g transform="translate(120 360)"><circle cx="10" cy="10" r="20" fill="#3E8E3A"/><rect x="7" y="25" width="6" height="22" fill="#7A5A2E"/><circle cx="2" cy="6" r="3" fill="#C0262E"/><circle cx="16" cy="12" r="3" fill="#C0262E"/></g>
+  <g transform="translate(420 300)" fill="#E8EEF7"><rect x="0" y="20" width="34" height="80"/><rect x="40" y="0" width="40" height="100"/><rect x="86" y="34" width="30" height="66"/><g fill="#8FB2E0"><rect x="6" y="30" width="8" height="8"/><rect x="20" y="30" width="8" height="8"/><rect x="48" y="12" width="8" height="8"/><rect x="64" y="12" width="8" height="8"/><rect x="48" y="30" width="8" height="8"/><rect x="64" y="30" width="8" height="8"/><rect x="92" y="44" width="8" height="8"/></g></g>
+  <path d="M120 403 C200 330 230 230 270 224 S400 400 430 392 S540 200 570 190 S680 380 700 381 S800 200 840 190 S900 380 930 403" stroke="#F4E2B8" stroke-width="26" fill="none" stroke-linecap="round"/>
+  <path d="M120 403 C200 330 230 230 270 224 S400 400 430 392 S540 200 570 190 S680 380 700 381 S800 200 840 190 S900 380 930 403" stroke="#fff" stroke-width="3" stroke-dasharray="14 12" fill="none"/>
+  </svg>`;
+}
+
+function renderMap(){
+  S.screen='map';
+  const all=S.res.every(r=>r.every(x=>x));
+  const done=i=>S.res[i].every(x=>x);
+  view.innerHTML=`<div class="hero"><div><p class="eyebrow">Recapitulare · Locuri de apartenență</p>
+  <h2>De acasă, până printre stelele Europei</h2>
+  <p class="lead">Atinge o stație de pe drum. Rezolvă sarcinile și primești o ștampilă în pașaport. Strânge toate cele 7 ștampile!</p></div>
+  <div class="row">${all?'<button class="btn sun" id="toEnd" type="button">Vezi pașaportul</button>':''}${S.res.some(r=>r.some(x=>x))&&!all?'<button class="btn ghost" id="toEnd" type="button">Încheie acum</button>':''}</div></div>
+  <div class="mapbox">${mapSVG()}
+  ${STATIONS.map((s,i)=>`<button class="node${done(i)?' done':''}" style="left:${s.x}%;top:${s.y}%" data-st="${i}" type="button" aria-label="Stația ${i+1}: ${esc(s.t)}">${i+1}</button><span class="nlab" style="left:${s.x}%;top:calc(${s.y}% + clamp(30px,5.2vw,50px))">${esc(s.sh)}</span>`).join('')}
+  </div>
+  <div class="legend">${STATIONS.map((s,i)=>`<button type="button" data-st="${i}" class="${done(i)?'done':''}"><b>${done(i)?'✓':i+1}</b><span>${esc(s.t)}<small>${esc(s.p)}</small></span></button>`).join('')}</div>`;
+  view.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>openStation(+b.dataset.st));
+  const te=$('toEnd');if(te)te.onclick=renderEnd;
+  renderScore();save();
+}
+
+function openStation(i){
+  S.st=i;const r=S.res[i];let ti=r.findIndex(x=>!x);if(ti<0)ti=0;
+  S.ti=ti;S.cur=null;renderTask();
+}
+
+function newCur(t){
+  if(t.k==='sort')return{order:shuffle(t.items.map((_,i)=>i)),place:{},sel:null};
+  if(t.k==='match')return{ro:shuffle(t.r.map((_,i)=>i)),pairs:{},sel:null};
+  if(t.k==='flag')return{f:[null,null,null],paint:null};
+  if(t.k==='fill')return{v:t.parts.filter(p=>typeof p==='number').map(()=>''),ord:t.ch.map(c=>shuffle(c.map((_,i)=>i)))};
+  if(t.k==='mc'||t.k==='pic')return{v:null};
+  if(t.k==='multi')return{v:[]};
+  if(t.k==='tf')return{v:t.items.map(()=>null)};
+}
+const maxOf=t=>t.k==='sort'?t.items.length:t.k==='match'?t.l.length:t.k==='tf'?t.items.length:t.k==='fill'?t.ch.length:t.k==='flag'?3:1;
+
+function renderTask(){
+  S.screen='task';
+  const s=STATIONS[S.st],t=s.tasks[S.ti],r=S.res[S.st][S.ti];
+  if(!S.cur)S.cur=newCur(t);
+  const c=S.cur,checked=!!c.checked;
+  const team=S.teams[c.team??S.turn];
+  let body='';
+  if(t.quote)body+=`<p class="quote">${esc(t.quote)}</p>`;
+  if(t.k==='mc'||t.k==='multi'){
+    body+=`<div class="opts">${t.o.map((o,i)=>{let cl='';const sel=t.k==='mc'?c.v===i:c.v.includes(i);if(sel)cl='sel';if(checked){const ok=t.k==='mc'?i===t.a:t.a.includes(i);cl=sel&&ok?'good':sel&&!ok?'bad':ok?'miss':''}return `<button type="button" class="opt ${cl}" data-o="${i}" ${checked?'disabled':''}><span class="k">${'ABCDEF'[i]}</span>${esc(o)}</button>`}).join('')}</div>`;
+  }
+  if(t.k==='tf'){
+    body+=`<div class="tf">${t.items.map((it,i)=>{const v=c.v[i];const cl=checked?(v===it[1]?'good':'bad'):'';return `<div class="tfrow ${cl}"><span>${esc(it[0])}${checked&&v!==it[1]?` <b>(${it[1]?'Adevărat':'Fals'})</b>`:''}</span><div class="seg"><button type="button" data-tf="${i}" data-v="1" class="${v===1?'sel':''}" ${checked?'disabled':''}>A</button><button type="button" data-tf="${i}" data-v="0" class="${v===0?'sel':''}" ${checked?'disabled':''}>F</button></div></div>`}).join('')}</div>`;
+  }
+  if(t.k==='sort'){
+    const tok=i=>{const ok=checked?(c.place[i]===t.items[i][1]?'good':'bad'):'';return `<button type="button" class="tok ${c.sel===i?'sel':''} ${ok}" data-tok="${i}" ${checked?'disabled':''}>${esc(t.items[i][0])}</button>`};
+    const free=c.order.filter(i=>c.place[i]==null);
+    body+=`<div class="pool" aria-label="Cuvinte de așezat">${free.length?free.map(tok).join(''):'<span class="lead">Toate cuvintele au fost așezate.</span>'}</div>
+    <div class="bins">${t.bins.map((b,bi)=>`<div class="bin ${c.sel!=null?'hot':''}" data-bin="${bi}" role="button" tabindex="0"><h3>${esc(b)}</h3>${c.order.filter(i=>c.place[i]===bi).map(tok).join('')}</div>`).join('')}</div>`;
+  }
+  if(t.k==='match'){
+    const tagOf=li=>c.pairs[li]!=null?`<span class="tag" style="background:${COLORS[li%4]}">${li+1}</span>`:'';
+    const rTag=ri=>{const li=Object.keys(c.pairs).find(k=>c.pairs[k]===ri);return li!=null?`<span class="tag" style="background:${COLORS[li%4]}">${+li+1}</span>`:''};
+    body+=`<div class="match"><div class="col">${t.l.map((l,i)=>{const cl=checked?(c.pairs[i]===i?'good':'bad'):(c.sel===i?'sel':'');return `<button type="button" class="mi ${cl}" data-ml="${i}" ${checked?'disabled':''}>${t.pics?`<span style="width:56px;flex:none">${t.pics[i]}</span>`:''}<span>${i+1}. ${esc(l)}</span>${tagOf(i)}</button>`}).join('')}</div>
+    <div class="col">${c.ro.map(ri=>`<button type="button" class="mi" data-mr="${ri}" ${checked?'disabled':''}><span>${esc(t.r[ri])}</span>${rTag(ri)}</button>`).join('')}</div></div>
+    ${checked?'':'<p class="lead" style="margin-top:10px">Atinge un element din stânga, apoi perechea lui din dreapta.</p>'}`;
+  }
+  if(t.k==='fill'){
+    let n=0;body+=`<p class="fill">${t.parts.map(p=>{if(typeof p!=='number')return esc(p);const i=n++;const cl=checked?(c.v[i]===String(t.a[i])?'good':'bad'):'';return `<select id="f${S.st}-${S.ti}-${i}" data-f="${i}" class="${cl}" ${checked?'disabled':''} aria-label="Spațiul ${i+1}"><option value="">alege…</option>${c.ord[i].map(o=>`<option value="${o}" ${c.v[i]===String(o)?'selected':''}>${esc(t.ch[i][o])}</option>`).join('')}</select>`}).join('')}</p>`;
+  }
+  if(t.k==='flag'){
+    const P=[['albastru','#002B7F'],['galben','#FCD116'],['roșu','#CE1126'],['verde','#178A55'],['alb','#FFFFFF']];
+    const col=n=>P.find(p=>p[0]===n)?.[1];
+    body+=`<div class="flagbuild"><div class="flag"><div class="pole"></div>${c.f.map((f,i)=>`<button type="button" class="stripe ${c.paint&&!checked?'hot':''}" data-sp="${i}" style="${f?`background:${col(f)};border:${checked?`4px solid ${f===t.a[i]?'var(--ok)':'var(--no)'}`:'3px solid var(--line)'}`:''}" ${checked?'disabled':''} aria-label="Fâșia ${i+1}${f?': '+f:''}">${f?'':i+1}</button>`).join('')}</div>
+    <div><div class="paints">${P.map(p=>`<div><button type="button" class="paint ${c.paint===p[0]?'sel':''}" data-pt="${p[0]}" style="background:${p[1]}" aria-label="${p[0]}" ${checked?'disabled':''}></button><span>${p[0]}</span></div>`).join('')}</div></div></div>`;
+  }
+  if(t.k==='pic'){
+    body+=`<div class="pics">${t.pics.map((p,i)=>{let cl=c.v===i?'sel':'';if(checked)cl=i===t.a?'good':c.v===i?'bad':'';return `<button type="button" class="pic ${cl}" data-pk="${i}" ${checked?'disabled':''}>${p}<span>${t.labels[i]}</span></button>`}).join('')}</div>`;
+  }
+  let fb='';
+  if(checked){const g=c.got,m=maxOf(t);const cls=g===m?'good':g>0?'part':'bad';fb=`<div class="feedback ${cls}" role="status"><b>${g===m?'Excelent!':g>0?`Aproape! ${g} din ${m}`:'Nu de data aceasta'}</b>${esc(t.e)}</div>`}
+  const last=S.ti===s.tasks.length-1;
+  view.innerHTML=`<div class="stage"><div class="task">
+   <p class="eyebrow">Stația ${S.st+1} · sarcina ${S.ti+1} din ${s.tasks.length}${S.mode===2?' · răspunde '+esc(team.n):''}</p>
+   <p class="q">${esc(t.q)}</p>${body}${fb}
+   <div class="row actions">${checked?`<button class="btn sun" id="next" type="button">${last?'Primește ștampila':'Mai departe'}</button>`:`<button class="btn" id="check" type="button">Verifică</button>`}<button class="btn ghost" id="back" type="button">Înapoi la hartă</button></div>
+  </div>
+  <aside class="side"><h3>${esc(s.t)}</h3><p class="lead" style="font-size:.9rem">${esc(s.p)}</p>
+   <div class="dots">${s.tasks.map((_,i)=>`<span class="${S.res[S.st][i]?(S.res[S.st][i].g===S.res[S.st][i].m?'d':'x'):i===S.ti?'c':''}"></span>`).join('')}</div>
+   ${S.mode===2?`<div class="turn"><i style="background:${team.c}"></i>Răspunde: ${esc(team.n)}</div>`:''}
+   <h3 style="margin-top:14px">Rețin!</h3><ul>${s.ret.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></aside></div>`;
+  bindTask(t);renderScore();save();
+}
+
+function bindTask(t){
+  const c=S.cur,q=s=>view.querySelectorAll(s);
+  q('[data-o]').forEach(b=>b.onclick=()=>{const i=+b.dataset.o;if(t.k==='mc')c.v=i;else c.v=c.v.includes(i)?c.v.filter(x=>x!==i):[...c.v,i];renderTask()});
+  q('[data-tf]').forEach(b=>b.onclick=()=>{c.v[+b.dataset.tf]=+b.dataset.v;renderTask()});
+  q('[data-tok]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.tok;if(c.place[i]!=null&&c.sel!==i){delete c.place[i];c.sel=null}else c.sel=c.sel===i?null:i;renderTask()});
+  q('[data-bin]').forEach(b=>{const go=()=>{if(c.sel==null)return;c.place[c.sel]=+b.dataset.bin;c.sel=null;renderTask()};b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  q('[data-ml]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ml;if(c.pairs[i]!=null){delete c.pairs[i];c.sel=null}else c.sel=c.sel===i?null:i;renderTask()});
+  q('[data-mr]').forEach(b=>b.onclick=()=>{if(c.sel==null)return;const ri=+b.dataset.mr;for(const k in c.pairs)if(c.pairs[k]===ri)delete c.pairs[k];c.pairs[c.sel]=ri;c.sel=null;renderTask()});
+  q('[data-f]').forEach(s=>s.onchange=()=>{c.v[+s.dataset.f]=s.value});
+  q('[data-pt]').forEach(b=>b.onclick=()=>{c.paint=b.dataset.pt;renderTask()});
+  q('[data-sp]').forEach(b=>b.onclick=()=>{if(!c.paint)return;c.f[+b.dataset.sp]=c.paint;renderTask()});
+  q('[data-pk]').forEach(b=>b.onclick=()=>{c.v=+b.dataset.pk;renderTask()});
+  $('back').onclick=renderMap;
+  const ck=$('check');if(ck)ck.onclick=()=>check(t);
+  const nx=$('next');if(nx)nx.onclick=next;
+}
+
+function ready(t,c){
+  if(t.k==='mc'||t.k==='pic')return c.v!=null;
+  if(t.k==='multi')return c.v.length>0;
+  if(t.k==='tf')return c.v.every(v=>v!=null);
+  if(t.k==='sort')return Object.keys(c.place).length===t.items.length;
+  if(t.k==='match')return Object.keys(c.pairs).length===t.l.length;
+  if(t.k==='fill')return c.v.every(v=>v!=='');
+  if(t.k==='flag')return c.f.every(Boolean);
+}
+function check(t){
+  const c=S.cur;
+  if(!ready(t,c)){const fb=view.querySelector('.feedback')||Object.assign(document.createElement('div'),{className:'feedback part'});fb.setAttribute('role','status');fb.innerHTML='<b>Mai ai de completat</b>Termină toate răspunsurile, apoi apasă din nou pe Verifică.';view.querySelector('.actions').before(fb);return}
+  let g=0;
+  if(t.k==='mc'||t.k==='pic')g=c.v===t.a?1:0;
+  if(t.k==='multi')g=c.v.length===t.a.length&&t.a.every(x=>c.v.includes(x))?1:0;
+  if(t.k==='tf')g=t.items.filter((it,i)=>c.v[i]===it[1]).length;
+  if(t.k==='sort')g=t.items.filter((it,i)=>c.place[i]===it[1]).length;
+  if(t.k==='match')g=t.l.filter((_,i)=>c.pairs[i]===i).length;
+  if(t.k==='fill')g=t.a.filter((a,i)=>c.v[i]===String(a)).length;
+  if(t.k==='flag')g=t.a.filter((a,i)=>c.f[i]===a).length;
+  const m=maxOf(t),team=S.turn;
+  const prev=S.res[S.st][S.ti];
+  if(prev){S.teams[prev.team].pts-=prev.g;S.teams[prev.team].max-=prev.m}
+  S.teams[team].pts+=g;S.teams[team].max+=m;
+  S.res[S.st][S.ti]={g,m,team};
+  c.checked=true;c.got=g;c.team=team;
+  renderTask();
+}
+function next(){
+  if(S.mode===2)S.turn=(S.turn+1)%S.teams.length;
+  const s=STATIONS[S.st];S.cur=null;
+  const nxt=S.res[S.st].findIndex(x=>!x);
+  if(nxt<0){renderStamp();return}
+  S.ti=nxt;renderTask();
+}
+function renderStamp(){
+  S.screen='stamp';
+  const s=STATIONS[S.st],r=S.res[S.st],g=r.reduce((a,x)=>a+x.g,0),m=r.reduce((a,x)=>a+x.m,0);
+  const left=S.res.filter(x=>!x.every(Boolean)).length;
+  view.innerHTML=`<div class="hero"><div><p class="eyebrow">Stația ${S.st+1} încheiată</p><h2>Ștampila pentru „${esc(s.t)}”</h2>
+  <p class="lead">Ai strâns ${g} din ${m} puncte la această stație.${left?` Mai sunt ${left} stații pe hartă.`:' Ai toate ștampilele!'}</p>
+  <div class="row actions">${left?'<button class="btn sun" id="m" type="button">Înapoi pe hartă</button>':'<button class="btn sun" id="e" type="button">Deschide pașaportul</button>'}<button class="btn ghost" id="redo" type="button">Reia stația</button></div></div>
+  <div class="stampx" style="width:180px;font-size:1rem;border-width:6px;rotate:-12deg">${esc(s.t)}<br>✓</div></div>`;
+  const m1=$('m');if(m1)m1.onclick=renderMap;const e=$('e');if(e)e.onclick=renderEnd;
+  $('redo').onclick=()=>{S.res[S.st].forEach(x=>{if(x){S.teams[x.team].pts-=x.g;S.teams[x.team].max-=x.m}});S.res[S.st]=s.tasks.map(()=>null);openStation(S.st)};
+  renderScore();save();
+}
+function renderEnd(){
+  S.screen='end';
+  const stamps=STATIONS.map((s,i)=>`<div class="stampx ${S.res[i].every(Boolean)?'':'off'}">${esc(s.sh)}</div>`).join('');
+  const per=STATIONS.map((s,i)=>{const r=S.res[i].filter(Boolean),g=r.reduce((a,x)=>a+x.g,0),m=r.reduce((a,x)=>a+x.m,0);return {s,g,m}});
+  let main;
+  if(S.mode===1){const t=S.teams[0],p=t.max?t.pts/t.max:0,g=grade(p);
+    main=`<p class="eyebrow">${esc(t.n||'Rezultatul tău')}</p><div class="grade">${t.max?g:'–'}</div><h2>${t.max?gradeTxt(g):'Nicio sarcină rezolvată'}</h2><p class="lead">${t.pts} din ${t.max} puncte (${Math.round(p*100)}%).</p>
+    <div style="margin-top:16px;display:grid;gap:10px">${per.map(x=>`<div><div class="row" style="justify-content:space-between"><span>${esc(x.s.t)}</span><b>${x.m?x.g+' / '+x.m:'—'}</b></div><div class="bar"><span style="width:${x.m?x.g/x.m*100:0}%"></span></div></div>`).join('')}</div>`}
+  else{const rank=S.teams.map(t=>({...t,p:t.max?t.pts/t.max:0})).sort((a,b)=>b.p-a.p);
+    main=`<p class="eyebrow">Rezultatele echipelor</p><h2 style="margin-bottom:14px">Clasamentul călătoriei</h2><div class="teams">${rank.map(t=>`<div class="tcard"><i style="width:18px;height:18px;border-radius:50%;background:${t.c}"></i><div><b>${esc(t.n)}</b><div class="bar"><span style="width:${t.p*100}%;background:${t.c}"></span></div><small>${t.pts} din ${t.max} puncte (${Math.round(t.p*100)}%)</small></div><span class="g">${t.max?grade(t.p)+'<small>'+gradeTxt(grade(t.p))+'</small>':'–'}</span></div>`).join('')}</div>`}
+  view.innerHTML=`<div class="result"><div>${main}</div>
+  <div class="passport"><h3>PAȘAPORT CIVIC</h3><p style="opacity:.85">Locuri în care mă simt acasă · ${S.res.filter(r=>r.every(Boolean)).length} din 7 ștampile</p><div class="stamps">${stamps}</div></div></div>
+  <div class="pledge"><h3>Și tu poți!</h3><ul>${PLEDGE.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  <div class="row actions"><button class="btn ghost" id="m" type="button">Înapoi pe hartă</button><button class="btn sun" id="n" type="button">Joc nou</button></div>`;
+  $('m').onclick=renderMap;$('n').onclick=setup;
+  renderScore();save();
+}
+
+/* configurare */
+let mode=1,tn=2;
+function drawNames(){$('names').innerHTML=Array.from({length:tn},(_,i)=>`<div class="field"><label for="t${i}">Echipa ${i+1}</label><input id="t${i}" value="${DEFAULT_TEAMS[i]}" autocomplete="off" style="border-left:8px solid ${COLORS[i]}"></div>`).join('')}
+function setup(){const d=$('dSetup');drawNames();if(d.showModal)d.showModal();else d.setAttribute('open','')}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.classList.toggle('sel',x===b));$('teamFields').hidden=mode===1;$('soloField').hidden=mode===2});
+document.querySelectorAll('#tn button').forEach(b=>b.onclick=()=>{tn=+b.dataset.n;document.querySelectorAll('#tn button').forEach(x=>x.classList.toggle('sel',x===b));drawNames()});
+$('fSetup').onsubmit=e=>{e.preventDefault();S=fresh();S.mode=mode;
+  if(mode===2)S.teams=Array.from({length:tn},(_,i)=>({n:($('t'+i).value.trim()||DEFAULT_TEAMS[i]).slice(0,24),c:COLORS[i],pts:0,max:0}));
+  else S.teams[0].n=$('pn').value.trim().slice(0,30);
+  $('dSetup').close?.();$('dSetup').removeAttribute('open');renderMap()};
+$('bMap').onclick=()=>{if(S)renderMap()};
+$('bNew').onclick=setup;
+$('bGuide').onclick=()=>{const d=$('dGuide');d.showModal?d.showModal():d.setAttribute('open','')};
+$('closeGuide').onclick=()=>{$('dGuide').close?.();$('dGuide').removeAttribute('open')};
+
+function start(d){
+  S=d&&d.res?d:fresh();
+  if(S.screen==='task'&&S.st>=0)renderTask();else if(S.screen==='end')renderEnd();else if(S.screen==='stamp')renderStamp();else{renderMap();if(!(d&&d.res))setup()}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
